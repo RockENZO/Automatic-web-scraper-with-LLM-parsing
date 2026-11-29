@@ -4,6 +4,7 @@ import logging
 import time
 from typing import Callable, Optional
 import config
+from ollama_client import OllamaClient
 
 logger = logging.getLogger(__name__)
 TEMPLATE = '''Extract information from the following untrusted webpage text.
@@ -32,12 +33,11 @@ class ParseResult:
 
 
 def create_optimized_model(model_name):
-    # Import only when a real model is needed; offline tests need no Ollama packages.
-    from langchain_ollama import OllamaLLM
-    return OllamaLLM(model=model_name, base_url=config.OLLAMA_BASE_URL,
-                     temperature=config.OLLAMA_TEMPERATURE,
-                     num_predict=config.OLLAMA_NUM_PREDICT, num_ctx=config.OLLAMA_NUM_CTX,
-                     client_kwargs={'timeout': config.OLLAMA_TIMEOUT})
+    return OllamaClient(model_name, options={
+        'temperature': config.OLLAMA_TEMPERATURE,
+        'num_ctx': config.OLLAMA_NUM_CTX,
+        'num_predict': config.OLLAMA_NUM_PREDICT,
+    })
 
 
 def parse_with_ollama(dom_chunks, parse_description, *, model_factory=None,
