@@ -1,24 +1,27 @@
-"""Small native Ollama client shared by structured extraction and benchmarks."""
+"""Small native Ollama client shared by extraction modes and benchmarks."""
 import json
 import urllib.request
 import config
 
 
 class OllamaClient:
-    def __init__(self, model, *, base_url=None, timeout=None, max_response_bytes=None):
+    def __init__(self, model, *, base_url=None, timeout=None, max_response_bytes=None,
+                 options=None):
         self.max_response_bytes = (config.OLLAMA_MAX_RESPONSE_BYTES
                                    if max_response_bytes is None else max_response_bytes)
         if type(self.max_response_bytes) is not int or self.max_response_bytes <= 0:
             raise ValueError('Response byte limit must be a positive integer')
+        self.options = {
+            'temperature': 0, 'seed': 42, 'num_ctx': config.OLLAMA_NUM_CTX,
+            'num_predict': 2048,
+        } if options is None else dict(options)
         self.model = model
         self.base_url = (base_url or config.OLLAMA_BASE_URL).rstrip('/')
         self.timeout = timeout or config.OLLAMA_TIMEOUT
 
     def invoke(self, prompt, schema=None):
         payload = {'model': self.model, 'prompt': prompt, 'stream': False,
-                   'options': {'temperature': 0, 'seed': 42,
-                               'num_ctx': config.OLLAMA_NUM_CTX,
-                               'num_predict': 2048}}
+                   'options': self.options}
         if schema is not None:
             payload['format'] = schema
         request = urllib.request.Request(self.base_url + '/api/generate',

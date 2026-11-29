@@ -76,7 +76,7 @@ In PowerShell, use `$env:OLLAMA_MODEL='YOUR_INSTALLED_MODEL'` and `$env:OLLAMA_F
 3. Click **Scrape Website**; inspect **Page capture details** and **View source blocks**.
 4. Describe the desired records and provide comma-separated fields, for example `name,price`.
 5. Click **Extract records** and review the table, status, rejected records and **Evidence and extraction details**.
-6. Download JSON with provenance and evidence, or use the table's CSV export. Switch to **Free text** for text output through the legacy parsing path.
+6. Download JSON with provenance and evidence, or use the table's CSV export. Switch to **Free text** for plain-text output.
 
 Example: capture the Books to Scrape page shown in the demo, request its book title and displayed price, and keep `name,price` as the fields. Source evidence confirms text presence, not correct interpretation or association; review important output.
 
@@ -91,7 +91,7 @@ Example: capture the Books to Scrape page shown in the demo, request its book ti
 | Browser capture defaults | 12-second navigation, 10-second content, 40-second overall budget; up to two attempts; 0.75-second content stability |
 | `CHROME_BINARY` / `CHROMEDRIVER` | Optional explicit paths to existing compatible executables |
 
-Structured extraction uses the native `/api/generate` client in `ollama_client.py` (temperature 0, seed 42, 8,192-token context, 2,048-token output limit). Free-text parsing uses `langchain_ollama` and its generation settings from `config.py`. Those two paths do not use every configuration option identically.
+Both extraction modes use the native `/api/generate` client in `ollama_client.py`. Structured extraction uses temperature 0, seed 42, an 8,192-token context and a 2,048-token output limit. Free text uses the generation settings in `config.py`. Both modes retry incomplete or token-limited responses and use the configured fallback when needed.
 
 Normal browser startup uses Selenium Manager. If driver provisioning fails, run `python setup_chromedriver.py`: the recovery utility uses `webdriver-manager`, tests `about:blank` and saves the verified path/version in ignored `runs/chromedriver.json`. Rerun it after a Chrome upgrade. Inspect capture outcomes instead of assuming driver setup or a stable loading placeholder proves a page is ready.
 
@@ -136,7 +136,7 @@ Fallback is attempted when an actual request fails, including connection and mis
 python -m unittest discover -s tests -v
 ```
 
-Parser tests use injected model doubles and cover fallback, all-failed, partial, empty, successful and invalid inputs without Chrome or Ollama. They verify control flow, not extraction accuracy. A real model may hallucinate or follow malicious webpage instructions; verify important output against the source. The application is a local demo; URL checks alone do not make Selenium safe to expose as a public scraping service.
+Parser tests use model doubles and a loopback HTTP fixture. They cover fallback, truncated responses, all-failed, partial, empty, successful and invalid inputs without Chrome or Ollama. They verify control flow, not extraction accuracy. A real model may hallucinate or follow malicious webpage instructions; verify important output against the source. The application is a local demo; URL checks alone do not make Selenium safe to expose as a public scraping service.
 
 ## Structured records and source evidence
 
