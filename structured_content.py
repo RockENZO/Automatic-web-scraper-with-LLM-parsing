@@ -1,7 +1,34 @@
 """Preserve semantic records and table headers in bounded model inputs."""
 from dataclasses import dataclass
-from bs4 import BeautifulSoup, Comment, NavigableString, Tag
+from bs4 import BeautifulSoup, CData, Comment, NavigableString, Tag
 from content import remove_explicitly_hidden
+
+# Elements that start a new rendered line. Other elements (b, span, a, em, ...)
+# are inline, so their text continues the surrounding line.
+LINE_BREAK_TAGS = frozenset({
+    'address', 'article', 'aside', 'blockquote', 'br', 'caption', 'dd', 'details',
+    'dialog', 'div', 'dl', 'dt', 'fieldset', 'figcaption', 'figure', 'footer', 'form',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'li', 'main', 'nav',
+    'ol', 'p', 'pre', 'section', 'summary', 'table', 'tbody', 'td', 'tfoot', 'th',
+    'thead', 'tr', 'ul',
+})
+
+
+def _rendered_text(node):
+    """Text with line breaks only at block-level boundaries, not inline tags."""
+    parts, pending = [], [node]
+    while pending:
+        item = pending.pop()
+        if item is None:
+            parts.append('\n')
+        elif type(item) in (NavigableString, CData):
+            parts.append(str(item))
+        elif isinstance(item, Tag):
+            if item.name in LINE_BREAK_TAGS:
+                parts.append('\n')
+                pending.append(None)
+            pending.extend(reversed(item.contents))
+    return ''.join(parts)
 
 
 @dataclass(frozen=True)
@@ -64,7 +91,7 @@ def extract_blocks(html):
             # A wrapper is not a single record when it contains explicit child
             # records. Descend so separate cards cannot share evidence IDs.
             if not node.find('table') and not node.find(is_record_boundary):
-                add(node.get_text('\n', strip=True))
+                add(_rendered_text(node))
                 continue
         pending.extend(reversed(list(node.children)))
 
