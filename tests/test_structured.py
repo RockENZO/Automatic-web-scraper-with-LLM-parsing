@@ -47,6 +47,18 @@ class StructuredTests(unittest.TestCase):
         self.assertEqual(blocks[-1],'Name: Bob\nDetails: plain')
         self.assertEqual(len(blocks),2)
 
+    def test_inline_markup_does_not_split_record_values(self):
+        html = ('<article><h2>Ada <b>Lovelace</b></h2>'
+                '<p>Price: <span class="amount">$10</span> each<br>Stock: 2</p></article>')
+        blocks = extract_blocks(html)
+        self.assertEqual([b.text for b in blocks],
+                         ['Ada Lovelace\nPrice: $10 each\nStock: 2'])
+        record = {'values': {'name': 'Ada Lovelace', 'price': '$10'}, 'evidence': {
+            'name': {'block_id': blocks[0].id, 'quote': 'Ada Lovelace'},
+            'price': {'block_id': blocks[0].id, 'quote': 'Price: $10'}}}
+        self.assertEqual(validate_response(json.dumps({'records': [record]}), blocks,
+                                           ['name', 'price']), ([record], []))
+
     def test_records_stay_whole_and_oversized_windows_overlap(self):
         blocks = [Block('a','A'*80),Block('b','B'*80)]
         chunks = chunk_blocks(blocks,180,20)
