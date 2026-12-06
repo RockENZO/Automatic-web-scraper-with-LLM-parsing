@@ -47,6 +47,16 @@ class StructuredTests(unittest.TestCase):
         self.assertEqual(blocks[-1],'Name: Bob\nDetails: plain')
         self.assertEqual(len(blocks),2)
 
+    def test_table_cells_keep_inline_text_and_explicit_boundaries(self):
+        html = (
+            '<table><tr><th>Part<strong>No</strong></th><th>Price</th><th>Notes</th></tr>'
+            '<tr><td><span>AB</span>-<b>12</b></td>'
+            '<td>$<span>19</span><sup>.95</sup></td>'
+            '<td><div>Blue <em>finish</em></div><div>In<br>stock</div></td></tr></table>'
+        )
+        self.assertEqual([block.text for block in extract_blocks(html)],
+                         ['PartNo: AB-12\nPrice: $19.95\nNotes: Blue finish In stock'])
+
     def test_inline_markup_does_not_split_record_values(self):
         html = ('<article><h2>Ada <b>Lovelace</b></h2>'
                 '<p>Price: <span class="amount">$10</span> each<br>Stock: 2</p></article>')

@@ -73,7 +73,10 @@ def extract_blocks(html):
                 cells = row.find_all(['th', 'td'], recursive=False)
                 if not cells:
                     continue
-                values = [cell.get_text(' ', strip=True) for cell in cells]
+                values = [
+                    ' '.join(line.strip() for line in _rendered_text(cell).splitlines() if line.strip())
+                    for cell in cells
+                ]
                 if all(cell.name == 'th' for cell in cells) and not any(
                     str(cell.get('scope', '')).lower() == 'row' for cell in cells
                 ):
