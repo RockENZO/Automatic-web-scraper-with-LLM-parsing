@@ -26,6 +26,11 @@ class ContentTests(unittest.TestCase):
         html = '<body><div hidden>Hidden listing</div><p style="display: block">Visible listing</p><p aria-hidden="false">Another listing</p></body>'
         self.assertEqual(clean_body_content(extract_body_content(html)), 'Visible listing\nAnother listing')
 
+    def test_short_visible_values_are_preserved_in_free_text(self):
+        body = "<p>Status</p><p>No</p><p>1</p><p>V</p><p> </p><p hidden>Y</p>"
+        self.assertEqual(clean_body_content(body), "Status\nNo\n1\nV")
+        self.assertEqual(clean_body_content(body, min_line_length=3), "Status")
+
     def test_chunking_preserves_text(self):
         chunks = split_dom_content("abcdefgh", 3)
         self.assertEqual(chunks, ["abc", "def", "gh"])

@@ -22,7 +22,7 @@ def remove_explicitly_hidden(soup):
             element.decompose()
 
 
-def clean_body_content(body_content):
+def clean_body_content(body_content, *, min_line_length=1):
     """Extract readable body text, omitting navigation and hidden markup."""
     soup = BeautifulSoup(body_content, "html.parser")
     remove_explicitly_hidden(soup)
@@ -31,7 +31,7 @@ def clean_body_content(body_content):
     for comment in soup.find_all(string=lambda value: isinstance(value, Comment)):
         comment.extract()
     lines = (line.strip() for line in soup.get_text(separator="\n").splitlines())
-    return "\n".join(line for line in lines if line and len(line) > 2)
+    return "\n".join(line for line in lines if len(line) >= min_line_length)
 
 
 def split_dom_content(dom_content, max_length=6000):
