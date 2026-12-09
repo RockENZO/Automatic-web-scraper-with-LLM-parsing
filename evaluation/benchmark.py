@@ -108,7 +108,8 @@ def run(model,output):
             traces=[];factory=lambda name:RecordedClient(name,traces)
             start=time.perf_counter();decode_error=None
             if variant=='legacy':
-                text=clean_body_content(extract_body_content(case['html']))
+                # Keep the historical free-text benchmark baseline fixed.
+                text=clean_body_content(extract_body_content(case['html']), min_line_length=3)
                 chunks=split_dom_content(text,budget)
                 instruction=case['task']+' Use exactly these field names: '+', '.join(case['fields'])+'. Copy values verbatim; absent fields are null. Return ONLY a JSON object with a records array of field-value objects.'
                 try:
