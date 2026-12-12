@@ -4,7 +4,7 @@ import json
 import re
 import time
 import config
-from ollama_client import OllamaClient
+from ollama_client import OllamaClient, is_missing_model
 
 
 def validate_fields(fields):
@@ -111,12 +111,14 @@ def extract_structured(chunks, description, fields, *, model_factory=None, progr
         raise ValueError('Chunk exceeds maximum source budget')
     factory = model_factory or OllamaClient
     names = list(dict.fromkeys([config.OLLAMA_MODEL, config.OLLAMA_FALLBACK_MODEL]))
-    instances, seen = {}, {}
+    instances, seen, missing = {}, {}, set()
     result = StructuredResult([], len(chunks))
     schema = output_schema(fields)
     for index, chunk in enumerate(chunks, 1):
         succeeded = False
         for name in names:
+            if name in missing:
+                continue
             for attempt in range(config.OLLAMA_ATTEMPTS):
                 try:
                     if name not in instances:
@@ -141,7 +143,11 @@ def extract_structured(chunks, description, fields, *, model_factory=None, progr
                         result.models_used.append(name)
                     succeeded = True
                     break
-                except (Exception):
+                except Exception as error:
+                    if is_missing_model(error):
+                        # A model that is not pulled fails the same way on every chunk.
+                        missing.add(name)
+                        break
                     if attempt + 1 < config.OLLAMA_ATTEMPTS:
                         sleep(config.OLLAMA_RETRY_DELAY)
             if succeeded:

@@ -87,7 +87,7 @@ Example: capture the Books to Scrape page shown in the demo, request its book ti
 | `OLLAMA_MODEL` / `OLLAMA_FALLBACK_MODEL` | Environment overrides for primary and fallback model names |
 | `OLLAMA_BASE_URL` | Defaults to `http://localhost:11434`; changing it can send page content to the configured endpoint |
 | Chunk size | Sidebar: 500–4,000 characters; default 3,000; not a token guarantee |
-| Model requests | 60-second timeout, two attempts per model/chunk, one-second retry delay |
+| Model requests | 60-second timeout, two attempts per model/chunk, one-second retry delay; a model Ollama reports as not installed (HTTP 404) is skipped for the rest of that extraction |
 | Browser capture defaults | 12-second navigation, 10-second content, 40-second overall budget; up to two attempts; 0.75-second content stability |
 | `CHROME_BINARY` / `CHROMEDRIVER` | Optional explicit paths to existing compatible executables |
 

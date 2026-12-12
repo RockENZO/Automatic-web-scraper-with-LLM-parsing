@@ -1,7 +1,18 @@
 """Small native Ollama client shared by extraction modes and benchmarks."""
 import json
+import urllib.error
 import urllib.request
 import config
+
+
+
+def is_missing_model(error):
+    """True when Ollama rejected the request because the model is not installed.
+
+    Ollama answers /api/generate for a model that was never pulled with HTTP 404.
+    Retrying cannot succeed until someone runs `ollama pull`, so callers skip it.
+    """
+    return isinstance(error, urllib.error.HTTPError) and error.code == 404
 
 
 class OllamaClient:
