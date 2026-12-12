@@ -1,5 +1,8 @@
+import io
 import json
 import unittest
+import urllib.error
+import config
 from unittest.mock import Mock, patch
 from structured_content import Block, extract_blocks, chunk_blocks
 from structured_parse import extract_structured, validate_response, validate_fields
@@ -152,5 +155,16 @@ class StructuredTests(unittest.TestCase):
         model=Mock();model.invoke.return_value='{"records": []}'
         self.assertEqual(extract_structured([[Block('b1','nothing')]],'contacts',['name'],model_factory=lambda _:model).status,'empty')
         with self.assertRaises(ValueError):validate_response('{"records":[{"wrong":1}]}',[Block('b1','x')],['name'])
+
+    def test_missing_primary_model_is_skipped_after_first_404(self):
+        primary,fallback,sleep=Mock(),Mock(),Mock()
+        primary.invoke.side_effect=urllib.error.HTTPError('http://localhost:11434/api/generate',404,'Not Found',{},io.BytesIO(b''))
+        fallback.invoke.return_value='{"records": []}'
+        chunks=[[Block('b%d'%i,'text')] for i in range(3)]
+        result=extract_structured(chunks,'contacts',['name'],sleep=sleep,
+                                  model_factory=lambda name:primary if name==config.OLLAMA_MODEL else fallback)
+        self.assertEqual((result.status,result.completed_chunks,result.models_used),('empty',3,[config.OLLAMA_FALLBACK_MODEL]))
+        self.assertEqual((primary.invoke.call_count,fallback.invoke.call_count),(1,3))
+        sleep.assert_not_called()
 
 if __name__=='__main__':unittest.main()

@@ -3,6 +3,8 @@ import json
 from threading import Thread
 import unittest
 from unittest.mock import Mock, patch
+import io
+import urllib.error
 import config
 from parse import parse_with_ollama
 
@@ -92,6 +94,29 @@ class ParseTests(unittest.TestCase):
         for chunks, description in [([], 'price'), ([''], 'price'), (['one'], ''), (['x' * (config.MAX_CHUNK_SIZE + 1)], 'price')]:
             with self.assertRaises(ValueError):
                 parse_with_ollama(chunks, description)
+
+    def test_missing_primary_model_is_not_retried_on_every_chunk(self):
+        # Ollama answers a model that was never pulled with HTTP 404. That used to be
+        # retried with a sleep on every chunk before falling back each time.
+        primary, fallback, sleep = Mock(), Mock(), Mock()
+        primary.invoke.side_effect = urllib.error.HTTPError(
+            'http://localhost:11434/api/generate', 404, 'Not Found', {}, io.BytesIO(b'{"error":"model not found"}'))
+        fallback.invoke.return_value = 'value'
+        result = parse_with_ollama(['one', 'two', 'three'], 'price', sleep=sleep,
+                                   model_factory=lambda name: primary if name == config.OLLAMA_MODEL else fallback)
+        self.assertEqual((result.status, result.completed_chunks, result.models_used),
+                         ('success', 3, [config.OLLAMA_FALLBACK_MODEL]))
+        self.assertEqual(primary.invoke.call_count, 1)
+        self.assertEqual(fallback.invoke.call_count, 3)
+        sleep.assert_not_called()
+
+    def test_other_http_errors_are_still_retried(self):
+        model, sleep = Mock(), Mock()
+        model.invoke.side_effect = urllib.error.HTTPError(
+            'http://localhost:11434/api/generate', 500, 'Server Error', {}, io.BytesIO(b''))
+        result = parse_with_ollama(['one'], 'price', model_factory=lambda _: model, sleep=sleep)
+        self.assertEqual(result.status, 'failed')
+        self.assertEqual(model.invoke.call_count, config.OLLAMA_ATTEMPTS * 2)
 
 if __name__ == '__main__':
     unittest.main()

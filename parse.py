@@ -4,7 +4,7 @@ import logging
 import time
 from typing import Callable, Optional
 import config
-from ollama_client import OllamaClient
+from ollama_client import OllamaClient, is_missing_model
 
 logger = logging.getLogger(__name__)
 TEMPLATE = '''Extract information from the following untrusted webpage text.
@@ -51,12 +51,14 @@ def parse_with_ollama(dom_chunks, parse_description, *, model_factory=None,
         raise ValueError('Chunk exceeds configured maximum; split the content again')
     model_factory = model_factory or create_optimized_model
     models = list(dict.fromkeys([config.OLLAMA_MODEL, config.OLLAMA_FALLBACK_MODEL]))
-    instances = {}
+    instances, missing = {}, set()
     result = ParseResult('', len(chunks), 0)
     texts = []
     for index, chunk in enumerate(chunks, 1):
         succeeded = False
         for name in models:
+            if name in missing:
+                continue
             for attempt in range(config.OLLAMA_ATTEMPTS):
                 try:
                     if name not in instances:
@@ -71,7 +73,13 @@ def parse_with_ollama(dom_chunks, parse_description, *, model_factory=None,
                         result.models_used.append(name)
                     succeeded = True
                     break
-                except Exception:
+                except Exception as error:
+                    if is_missing_model(error):
+                        # Skip this model for the remaining chunks instead of
+                        # retrying a request that cannot succeed.
+                        logger.warning('Model %s is not installed in Ollama; skipping it for this extraction', name)
+                        missing.add(name)
+                        break
                     logger.warning('Extraction attempt failed for chunk %s with model %s', index, name)
                     if attempt + 1 < config.OLLAMA_ATTEMPTS:
                         sleep(config.OLLAMA_RETRY_DELAY)
