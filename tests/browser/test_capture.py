@@ -113,7 +113,7 @@ class BrowserTests(unittest.TestCase):
             )
             if r.status == "success":
                 self.assertTrue(Path(r.artifacts["screenshot"]).exists())
-                self.assertTrue(Path(r.artifacts["html"]).exists())
+                self.assertEqual(Path(r.artifacts["html"]).read_bytes(), r.html.encode())
             return r
 
     def test_delayed_target_and_redirect(self):
