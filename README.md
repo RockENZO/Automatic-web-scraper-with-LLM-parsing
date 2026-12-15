@@ -80,6 +80,32 @@ In PowerShell, use `$env:OLLAMA_MODEL='YOUR_INSTALLED_MODEL'` and `$env:OLLAMA_F
 
 Example: capture the Books to Scrape page shown in the demo, request its book title and displayed price, and keep `name,price` as the fields. Source evidence confirms text presence, not correct interpretation or association; review important output.
 
+### Recheck a structured download offline
+
+Save **Download captured HTML** from Page capture details and **Download JSON** from
+the same run. Keep these potentially sensitive files private. Use the same checkout
+and parser dependencies to run the check locally with trusted, size-limited files.
+
+```bash
+python verify_export.py records.json page.html
+```
+
+For incomplete runs substitute `partial_records.json`. The command reads both files
+into memory, checks the capture URL against the export, checks the HTML byte hash
+and character count, rebuilds all source blocks and validates every primary and
+alternate evidence set using the extraction rules. It never opens the URL or
+contacts a model. A successful capture now saves the exact UTF-8 snapshot used
+for extraction. Older artifacts can differ if the DOM changed before cleanup.
+Screenshots are separate observations.
+
+Exit 0 means consistent evidence, including for partial extractions. Check
+`extraction_status` separately. Exit 1 indicates invalid JSON, an unsupported
+export or a mismatch. For example, `unsupported_value_or_quote:2:1` identifies
+the first evidence set of record two. Exit 2 indicates an input or processing
+error. The check covers text in whole blocks. It cannot authenticate a pair
+of jointly edited files, reconstruct model windows, detect omitted records,
+verify the reported status or establish semantic correctness.
+
 ## Configuration and recovery
 
 | Setting | Current behavior |

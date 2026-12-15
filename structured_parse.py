@@ -51,8 +51,13 @@ def validate_response(response, chunk, fields):
     sources = {}
     for block in chunk:
         sources.setdefault(block.id, []).append(block.text)
+    return validate_records(payload['records'], sources, fields)
+
+
+def validate_records(records, sources, fields):
+    """Check citations against an index of block IDs to source text windows."""
     accepted, rejected = [], []
-    for index, record in enumerate(payload['records']):
+    for index, record in enumerate(records):
         if not isinstance(record, dict) or set(record) != {'values', 'evidence'} or not isinstance(record['values'], dict) or not isinstance(record['evidence'], dict) or set(record['values']) != set(fields) or set(record['evidence']) != set(fields):
             raise ValueError('Record does not match requested schema')
         reason = None

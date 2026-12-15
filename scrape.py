@@ -229,7 +229,10 @@ def _capture_once(url, options, directory, test_origin=None, driver_factory=None
                     try:
                         path = directory / filename
                         if key == "html":
-                            path.write_text(driver.page_source[: options.max_html_chars])
+                            # The live DOM can change after readiness.
+                            snapshot = (result["html"] if result["status"] == "success"
+                                        else driver.page_source[: options.max_html_chars])
+                            path.write_bytes(snapshot.encode("utf-8"))
                         else:
                             driver.save_screenshot(str(path))
                         if path.exists():
