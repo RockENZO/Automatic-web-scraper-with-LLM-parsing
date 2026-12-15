@@ -12,6 +12,9 @@ LINE_BREAK_TAGS = frozenset({
     'ol', 'p', 'pre', 'section', 'summary', 'table', 'tbody', 'td', 'tfoot', 'th',
     'thead', 'tr', 'ul',
 })
+# Line-breaking elements other than <br>: an inline wrapper containing one is
+# laid out on separate lines and keeps the per-element block handling.
+BLOCK_TAGS = LINE_BREAK_TAGS - {'br'}
 
 
 def _rendered_text(node):
@@ -55,11 +58,47 @@ def extract_blocks(html):
         return (node.name in ('article', 'li') or node.has_attr('data-record')
                 or node.has_attr('itemscope'))
 
+    # Inline children that wrap a block, table or record must still be
+    # descended. Mark their ancestors once (stopping at an already-marked
+    # one) so deep nesting stays linear instead of searching every subtree.
+    contains_structure = set()
+    for tag in soup.find_all(lambda tag: tag.name in BLOCK_TAGS or is_record_boundary(tag)):
+        parent = tag.parent
+        while parent is not None and id(parent) not in contains_structure:
+            contains_structure.add(id(parent))
+            parent = parent.parent
+
+    def is_inline(child):
+        if type(child) in (NavigableString, CData):
+            return True
+        return (isinstance(child, Tag) and child.name not in LINE_BREAK_TAGS
+                and not is_record_boundary(child) and id(child) not in contains_structure)
+
+    def children_with_inline_runs(node):
+        # Consecutive text and inline tags render as one line, so they form one
+        # block; emitting each string separately split values such as
+        # `<span>Ada</span> <b>Lovelace</b>` across block IDs.
+        items, run = [], []
+        for child in node.children:
+            if is_inline(child):
+                run.append(child)
+                continue
+            if run:
+                items.append(run)
+                run = []
+            items.append(child)
+        if run:
+            items.append(run)
+        return items
+
     # Walk without a Python call frame per HTML ancestor. Real pages may
     # have deeply nested layout wrappers while containing very little text.
     pending = [soup.body or soup]
     while pending:
         node = pending.pop()
+        if isinstance(node, list):
+            add(''.join(_rendered_text(item) for item in node))
+            continue
         if isinstance(node, NavigableString):
             add(str(node))
             continue
@@ -96,7 +135,7 @@ def extract_blocks(html):
             if not node.find('table') and not node.find(is_record_boundary):
                 add(_rendered_text(node))
                 continue
-        pending.extend(reversed(list(node.children)))
+        pending.extend(reversed(children_with_inline_runs(node)))
 
     return [Block(f'b{index:04d}', text) for index, text in enumerate(texts, 1)]
 

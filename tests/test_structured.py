@@ -72,6 +72,27 @@ class StructuredTests(unittest.TestCase):
         self.assertEqual(validate_response(json.dumps({'records': [record]}), blocks,
                                            ['name', 'price']), ([record], []))
 
+    def test_inline_markup_in_generic_container_stays_one_block(self):
+        html = ('<div class="card"><span>Ada</span> <b>Lovelace</b> &middot; '
+                'Price: <span class="amount">$10</span><br>Stock: <b>2</b>'
+                '<div>Ships in <em>3</em> days</div>after <i>block</i></div>')
+        blocks = extract_blocks(html)
+        self.assertEqual([b.text for b in blocks],
+                         ['Ada Lovelace · Price: $10', 'Stock: 2',
+                          'Ships in 3 days', 'after block'])
+        record = {'values': {'name': 'Ada Lovelace', 'price': '$10'}, 'evidence': {
+            'name': {'block_id': blocks[0].id, 'quote': 'Ada Lovelace'},
+            'price': {'block_id': blocks[0].id, 'quote': 'Price: $10'}}}
+        self.assertEqual(validate_response(json.dumps({'records': [record]}), blocks,
+                                           ['name', 'price']), ([record], []))
+
+    def test_inline_wrapper_around_records_still_splits_them(self):
+        html = ('<div><span>Intro <b>text</b></span>'
+                '<span><article>one</article><article>two</article></span>'
+                '<a href="#">tail</a></div>')
+        self.assertEqual([b.text for b in extract_blocks(html)],
+                         ['Intro text', 'one', 'two', 'tail'])
+
     def test_records_stay_whole_and_oversized_windows_overlap(self):
         blocks = [Block('a','A'*80),Block('b','B'*80)]
         chunks = chunk_blocks(blocks,180,20)
