@@ -106,6 +106,41 @@ error. The check covers text in whole blocks. It cannot authenticate a pair
 of jointly edited files, reconstruct model windows, detect omitted records,
 verify the reported status or establish semantic correctness.
 
+### Compare two structured runs offline
+
+Save the first structured download as `baseline.json`. Repeat the extraction on
+the **same captured HTML** with the same description and field names. Save the
+second download as `candidate.json`. Keep the files local if the page is sensitive.
+
+```bash
+python verify_export.py candidate.json page.html --baseline baseline.json --fail-on-change
+```
+
+Both downloads must pass the evidence checks above, agree on the final URL and
+report success with all chunks completed, no failures and no rejected records.
+Comparison rejects duplicate value rows or duplicate citation sets within a row.
+Use the single-export command to inspect partial runs. These checks establish
+internal consistency only. They cannot prove completeness or accuracy.
+
+The JSON `comparison` object includes SHA-256 hashes of all three input files
+and one-based row numbers without extracted content. Exact field values, including
+nulls, identify a record. A changed price therefore appears as a removed baseline
+row and an added candidate row. For identical values, `changed_citations` reports
+primary citation changes and counts of added or removed evidence sets. Reordering
+rows, fields or alternate citations alone has no effect. Model names and timings
+are ignored. Differences flag records for inspection and do not establish which
+run is better.
+
+Exit 3 signals verified differences with `--fail-on-change`. Omit that flag to
+return 0 for either comparison outcome. Invalid or incomparable exports return
+1 and input or processing errors return 2. The command keeps both exports in
+memory. After validation, matching uses a hash index with expected linear time
+and space in the size of the records and citations for the bounded field count.
+
+Run `python -m unittest discover -s tests -p test_compare_exports.py` to reproduce
+the offline checks, including hand-written predictions on a saved public practice
+page. This exercises change detection without running a model.
+
 ## Configuration and recovery
 
 | Setting | Current behavior |

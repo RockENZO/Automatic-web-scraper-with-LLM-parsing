@@ -70,13 +70,88 @@ def load_export(data):
         raise EvidenceError('invalid_json') from error
 
 
+def _comparison_index(document):
+    """Index validated records by their exact field values, independent of row order."""
+    total = document.get('total_chunks')
+    completed = document.get('completed_chunks')
+    if (document['status'] != 'success' or type(total) is not int or total < 1
+            or type(completed) is not int or completed != total
+            or document.get('failed_chunks') != [] or document.get('rejected_records') != []):
+        raise EvidenceError('requires_complete_export')
+    fields = sorted(document['fields'])
+    index = {}
+    for row, record in enumerate(document['records'], 1):
+        key = tuple(record['values'][field] for field in fields)
+        if key in index:
+            raise EvidenceError(f'duplicate_record:{row}')
+        # Keep each multi-field citation together. Flattening loses co-occurrence.
+        citations = [json.dumps(item, sort_keys=True) for item in record['evidence_sets']]
+        distinct = set(citations)
+        if len(distinct) != len(citations):
+            raise EvidenceError(f'duplicate_evidence:{row}')
+        index[key] = (row, citations[0], distinct)
+    return index
+
+
+def compare_exports(candidate_bytes, baseline_bytes, html):
+    """Verify both downloads before reporting changes by one-based row number."""
+    candidate = load_export(candidate_bytes)
+    result = check_export(candidate, html)
+    current = _comparison_index(candidate)
+    try:
+        baseline = load_export(baseline_bytes)
+        check_export(baseline, html)
+        previous = _comparison_index(baseline)
+    except EvidenceError as error:
+        raise EvidenceError(f'baseline:{error}') from error
+    if candidate['source_url'] != baseline['source_url']:
+        raise EvidenceError('different_source')
+    if set(candidate['fields']) != set(baseline['fields']):
+        raise EvidenceError('different_fields')
+    description = candidate.get('description')
+    if not isinstance(description, str) or not description.strip() or description != baseline.get('description'):
+        raise EvidenceError('different_or_missing_description')
+
+    added = [row for key, (row, _, _) in current.items() if key not in previous]
+    removed = [row for key, (row, _, _) in previous.items() if key not in current]
+    changed = []
+    for key, (row, primary, evidence) in current.items():
+        if key not in previous:
+            continue
+        old_row, old_primary, old_evidence = previous[key]
+        if primary != old_primary or evidence != old_evidence:
+            changed.append({
+                'baseline_row': old_row, 'candidate_row': row,
+                'primary_changed': primary != old_primary,
+                'sets_added': len(evidence - old_evidence),
+                'sets_removed': len(old_evidence - evidence),
+            })
+    result['comparison'] = {
+        'baseline_sha256': sha256(baseline_bytes).hexdigest(),
+        'candidate_sha256': sha256(candidate_bytes).hexdigest(),
+        'html_sha256': sha256(html).hexdigest(),
+        'added_candidate_rows': added, 'removed_baseline_rows': removed,
+        'changed_citations': changed, 'unchanged_records': len(current) - len(added) - len(changed),
+        'changed': bool(added or removed or changed),
+    }
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('records', type=Path)
     parser.add_argument('html', type=Path)
+    parser.add_argument('--baseline', type=Path, help='Compare two complete exports of the same snapshot')
+    parser.add_argument('--fail-on-change', action='store_true', help='Exit 3 for verified differences')
     args = parser.parse_args()
+    if args.fail_on_change and args.baseline is None:
+        parser.error('--fail-on-change requires --baseline')
     try:
-        result = check_export(load_export(args.records.read_bytes()), args.html.read_bytes())
+        data, html = args.records.read_bytes(), args.html.read_bytes()
+        if args.baseline is None:
+            result = check_export(load_export(data), html)
+        else:
+            result = compare_exports(data, args.baseline.read_bytes(), html)
     except EvidenceError as error:
         print(json.dumps({'consistent': False, 'error': str(error)}))
         return 1
@@ -84,7 +159,7 @@ def main():
         print(json.dumps({'consistent': False, 'error': 'input_error'}))
         return 2
     print(json.dumps(result))
-    return 0
+    return 3 if args.fail_on_change and result['comparison']['changed'] else 0
 
 
 if __name__ == '__main__':
