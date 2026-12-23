@@ -7,7 +7,7 @@
   "summary": {
     "hit@1": 0.65,
     "hit@3": 0.85,
-    "mrr": 0.725
+    "mrr": 0.7722222222222221
   },
   "per_question": [
     {
@@ -17,7 +17,7 @@
       "top": [
         "https://shop.example/kettle",
         "https://shop.example/contact",
-        "https://shop.example/warranty"
+        "https://shop.example/gift-cards"
       ]
     },
     {
@@ -27,7 +27,7 @@
       "top": [
         "https://shop.example/kettle",
         "https://shop.example/store-locations",
-        "https://shop.example/privacy"
+        "https://shop.example/returns"
       ]
     },
     {
@@ -46,8 +46,8 @@
       "rank": 1,
       "top": [
         "https://shop.example/toaster",
-        "https://shop.example/privacy",
-        "https://shop.example/returns"
+        "https://shop.example/returns",
+        "https://shop.example/privacy"
       ]
     },
     {
@@ -73,7 +73,7 @@
     {
       "question": "Is the shop open on Sunday?",
       "gold": "https://shop.example/hours",
-      "rank": null,
+      "rank": 9,
       "top": [
         "https://shop.example/store-locations",
         "https://shop.example/privacy",
@@ -83,21 +83,21 @@
     {
       "question": "How long do I have to return an item?",
       "gold": "https://shop.example/returns",
-      "rank": 3,
+      "rank": 2,
       "top": [
         "https://shop.example/gift-cards",
-        "https://shop.example/privacy",
-        "https://shop.example/returns"
+        "https://shop.example/returns",
+        "https://shop.example/privacy"
       ]
     },
     {
       "question": "Where does the refund go after a return?",
       "gold": "https://shop.example/returns",
-      "rank": 3,
+      "rank": 2,
       "top": [
         "https://shop.example/toaster",
-        "https://shop.example/privacy",
-        "https://shop.example/returns"
+        "https://shop.example/returns",
+        "https://shop.example/privacy"
       ]
     },
     {
@@ -116,8 +116,8 @@
       "rank": 1,
       "top": [
         "https://shop.example/shipping",
-        "https://shop.example/warranty",
-        "https://shop.example/gift-cards"
+        "https://shop.example/gift-cards",
+        "https://shop.example/warranty"
       ]
     },
     {
@@ -133,11 +133,11 @@
     {
       "question": "What is the phone number for support?",
       "gold": "https://shop.example/contact",
-      "rank": null,
+      "rank": 4,
       "top": [
         "https://shop.example/store-locations",
-        "https://shop.example/privacy",
-        "https://shop.example/returns"
+        "https://shop.example/returns",
+        "https://shop.example/privacy"
       ]
     },
     {
@@ -156,8 +156,8 @@
       "rank": 1,
       "top": [
         "https://shop.example/store-locations",
-        "https://shop.example/privacy",
-        "https://shop.example/returns"
+        "https://shop.example/returns",
+        "https://shop.example/privacy"
       ]
     },
     {
@@ -177,7 +177,7 @@
       "top": [
         "https://shop.example/bulk",
         "https://shop.example/loyalty",
-        "https://shop.example/toaster"
+        "https://shop.example/returns"
       ]
     },
     {
@@ -203,7 +203,7 @@
     {
       "question": "Can I get a percentage off for buying in quantity?",
       "gold": "https://shop.example/bulk",
-      "rank": null,
+      "rank": 4,
       "top": [
         "https://shop.example/toaster",
         "https://shop.example/kettle",

@@ -90,12 +90,14 @@ def summarise(ranks: Sequence[int | None], ks: Sequence[int] = KS) -> dict[str, 
 def evaluate(records: list[dict[str, Any]], questions: list[dict[str, str]],
              embed_model: BaseEmbedding | None = None, ks: Sequence[int] = KS) -> dict[str, Any]:
     index = build_index(records, embed_model or BagOfWordsEmbedding())
-    depth = max(ks)
+    # Rank every page, so MRR is the full reciprocal rank and not truncated at the largest k.
+    # Each record is one document, so asking for one hit per record returns the whole ranking.
+    depth = len(index.docstore.docs)
     per_question = []
     for item in questions:
-        ranked = distinct_urls(retrieve(index, item["question"], top_k=depth * 3))[:depth]
+        ranked = distinct_urls(retrieve(index, item["question"], top_k=depth))
         rank = rank_of(item["url"], ranked)
-        per_question.append({"question": item["question"], "gold": item["url"], "rank": rank, "top": ranked})
+        per_question.append({"question": item["question"], "gold": item["url"], "rank": rank, "top": ranked[:max(ks)]})
     summary = summarise([q["rank"] for q in per_question], ks)
     return {"summary": summary, "per_question": per_question}
 

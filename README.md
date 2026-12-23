@@ -307,7 +307,7 @@ python -m unittest tests.test_knowledge_base -v
 
 `evaluation/rag_eval.py` scores `retrieve` on `evaluation/fixtures/rag/shop_pages.json`: 12 shop pages and 20 hand-written questions, each labelled with the page that answers it. It reports hit@1, hit@3 and mean reciprocal rank, and it names the fixture's SHA-256. The default embedding is a deterministic bag-of-words hash, so the numbers reproduce exactly without a model download. It is a lexical baseline, not a semantic measurement, and the fixture is small, so the figures say nothing about other sites.
 
-The committed run is `evaluation/reports/rag_retrieval_20261223.json`: hit@1 0.65, hit@3 0.85, MRR 0.725 over 20 questions. The misses are questions whose wording does not share words with the page, such as "phone number" against a page that says "phone".
+The committed run is `evaluation/reports/rag_retrieval_20261223.json`: hit@1 0.65, hit@3 0.85, MRR 0.772 over 20 questions. The misses are questions whose wording does not share words with the page, such as "phone number" against a page that says "phone".
 
 ```bash
 python -m evaluation.rag_eval --out evaluation/reports/rag_retrieval.json
