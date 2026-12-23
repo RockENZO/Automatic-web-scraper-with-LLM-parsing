@@ -1,0 +1,214 @@
+{
+  "fixture": "fixtures/rag/shop_pages.json",
+  "fixture_sha256": "3b94cf199698e1fff127f9bd67d9644f6e4ac04949fa1fa697078f26fad46b67",
+  "embedding": "bag-of-words-md5-128 (deterministic, lexical)",
+  "pages": 12,
+  "questions": 20,
+  "summary": {
+    "hit@1": 0.65,
+    "hit@3": 0.85,
+    "mrr": 0.725
+  },
+  "per_question": [
+    {
+      "question": "How much does the blue kettle cost?",
+      "gold": "https://shop.example/kettle",
+      "rank": 1,
+      "top": [
+        "https://shop.example/kettle",
+        "https://shop.example/contact",
+        "https://shop.example/warranty"
+      ]
+    },
+    {
+      "question": "What is the capacity of the kettle in litres?",
+      "gold": "https://shop.example/kettle",
+      "rank": 1,
+      "top": [
+        "https://shop.example/kettle",
+        "https://shop.example/store-locations",
+        "https://shop.example/privacy"
+      ]
+    },
+    {
+      "question": "Does the kettle switch itself off?",
+      "gold": "https://shop.example/kettle",
+      "rank": 1,
+      "top": [
+        "https://shop.example/kettle",
+        "https://shop.example/returns",
+        "https://shop.example/privacy"
+      ]
+    },
+    {
+      "question": "What is the price of the white two-slice toaster?",
+      "gold": "https://shop.example/toaster",
+      "rank": 1,
+      "top": [
+        "https://shop.example/toaster",
+        "https://shop.example/privacy",
+        "https://shop.example/returns"
+      ]
+    },
+    {
+      "question": "How many browning levels does the toaster have?",
+      "gold": "https://shop.example/toaster",
+      "rank": 1,
+      "top": [
+        "https://shop.example/toaster",
+        "https://shop.example/gift-cards",
+        "https://shop.example/privacy"
+      ]
+    },
+    {
+      "question": "When does the shop open on Saturday?",
+      "gold": "https://shop.example/hours",
+      "rank": 3,
+      "top": [
+        "https://shop.example/privacy",
+        "https://shop.example/store-locations",
+        "https://shop.example/hours"
+      ]
+    },
+    {
+      "question": "Is the shop open on Sunday?",
+      "gold": "https://shop.example/hours",
+      "rank": null,
+      "top": [
+        "https://shop.example/store-locations",
+        "https://shop.example/privacy",
+        "https://shop.example/shipping"
+      ]
+    },
+    {
+      "question": "How long do I have to return an item?",
+      "gold": "https://shop.example/returns",
+      "rank": 3,
+      "top": [
+        "https://shop.example/gift-cards",
+        "https://shop.example/privacy",
+        "https://shop.example/returns"
+      ]
+    },
+    {
+      "question": "Where does the refund go after a return?",
+      "gold": "https://shop.example/returns",
+      "rank": 3,
+      "top": [
+        "https://shop.example/toaster",
+        "https://shop.example/privacy",
+        "https://shop.example/returns"
+      ]
+    },
+    {
+      "question": "How long does standard delivery take?",
+      "gold": "https://shop.example/shipping",
+      "rank": 1,
+      "top": [
+        "https://shop.example/shipping",
+        "https://shop.example/hours",
+        "https://shop.example/warranty"
+      ]
+    },
+    {
+      "question": "How much is next day delivery?",
+      "gold": "https://shop.example/shipping",
+      "rank": 1,
+      "top": [
+        "https://shop.example/shipping",
+        "https://shop.example/warranty",
+        "https://shop.example/gift-cards"
+      ]
+    },
+    {
+      "question": "How long is the appliance warranty?",
+      "gold": "https://shop.example/warranty",
+      "rank": 1,
+      "top": [
+        "https://shop.example/warranty",
+        "https://shop.example/shipping",
+        "https://shop.example/privacy"
+      ]
+    },
+    {
+      "question": "What is the phone number for support?",
+      "gold": "https://shop.example/contact",
+      "rank": null,
+      "top": [
+        "https://shop.example/store-locations",
+        "https://shop.example/privacy",
+        "https://shop.example/returns"
+      ]
+    },
+    {
+      "question": "Which cities have a store?",
+      "gold": "https://shop.example/store-locations",
+      "rank": 1,
+      "top": [
+        "https://shop.example/store-locations",
+        "https://shop.example/loyalty",
+        "https://shop.example/warranty"
+      ]
+    },
+    {
+      "question": "Where is the Adelaide shop located?",
+      "gold": "https://shop.example/store-locations",
+      "rank": 1,
+      "top": [
+        "https://shop.example/store-locations",
+        "https://shop.example/privacy",
+        "https://shop.example/returns"
+      ]
+    },
+    {
+      "question": "Do gift cards expire?",
+      "gold": "https://shop.example/gift-cards",
+      "rank": 1,
+      "top": [
+        "https://shop.example/gift-cards",
+        "https://shop.example/toaster",
+        "https://shop.example/returns"
+      ]
+    },
+    {
+      "question": "How many points do I get per dollar spent?",
+      "gold": "https://shop.example/loyalty",
+      "rank": 2,
+      "top": [
+        "https://shop.example/bulk",
+        "https://shop.example/loyalty",
+        "https://shop.example/toaster"
+      ]
+    },
+    {
+      "question": "Will you sell my email address?",
+      "gold": "https://shop.example/privacy",
+      "rank": 1,
+      "top": [
+        "https://shop.example/privacy",
+        "https://shop.example/gift-cards",
+        "https://shop.example/store-locations"
+      ]
+    },
+    {
+      "question": "What discount do I get when buying ten of the same item?",
+      "gold": "https://shop.example/bulk",
+      "rank": 1,
+      "top": [
+        "https://shop.example/bulk",
+        "https://shop.example/returns",
+        "https://shop.example/loyalty"
+      ]
+    },
+    {
+      "question": "Can I get a percentage off for buying in quantity?",
+      "gold": "https://shop.example/bulk",
+      "rank": null,
+      "top": [
+        "https://shop.example/toaster",
+        "https://shop.example/kettle",
+        "https://shop.example/warranty"
+      ]
+    }
+  ]
+}

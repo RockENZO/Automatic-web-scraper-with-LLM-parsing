@@ -1,0 +1,135 @@
+{
+  "description": "Hand-written fixture: 12 shop pages and 20 questions with the page that answers each. Used by evaluation/rag_eval.py.",
+  "records": [
+    {
+      "url": "https://shop.example/kettle",
+      "text": "Blue kettle costs 24 dollars. Stainless steel body, 1.5 litre capacity, auto shut-off."
+    },
+    {
+      "url": "https://shop.example/toaster",
+      "text": "Two-slice toaster in white. Price 18 dollars. Six browning levels and a crumb tray."
+    },
+    {
+      "url": "https://shop.example/hours",
+      "text": "Opening hours: Monday to Friday 9 to 5, Saturday 10 to 2, closed Sunday."
+    },
+    {
+      "url": "https://shop.example/returns",
+      "text": "Returns are accepted within 30 days of purchase with a receipt. Refunds go to the original card."
+    },
+    {
+      "url": "https://shop.example/shipping",
+      "text": "Standard shipping takes 3 to 5 business days. Express shipping arrives next day for 12 dollars."
+    },
+    {
+      "url": "https://shop.example/warranty",
+      "text": "All appliances carry a two year manufacturer warranty covering faults in parts and labour."
+    },
+    {
+      "url": "https://shop.example/contact",
+      "text": "Contact our support team by phone on 555 0100 or by email at help at shop example."
+    },
+    {
+      "url": "https://shop.example/store-locations",
+      "text": "We have stores in Adelaide, Melbourne and Perth. The Adelaide store is on Rundle Street."
+    },
+    {
+      "url": "https://shop.example/gift-cards",
+      "text": "Gift cards come in values from 20 to 200 dollars and never expire."
+    },
+    {
+      "url": "https://shop.example/loyalty",
+      "text": "Members earn one point per dollar spent. Two hundred points unlock a 10 dollar voucher."
+    },
+    {
+      "url": "https://shop.example/privacy",
+      "text": "We store customer email addresses only to send order updates and never sell them to third parties."
+    },
+    {
+      "url": "https://shop.example/bulk",
+      "text": "Orders of ten or more identical items qualify for a 15 percent bulk discount at checkout."
+    }
+  ],
+  "questions": [
+    {
+      "question": "How much does the blue kettle cost?",
+      "url": "https://shop.example/kettle"
+    },
+    {
+      "question": "What is the capacity of the kettle in litres?",
+      "url": "https://shop.example/kettle"
+    },
+    {
+      "question": "Does the kettle switch itself off?",
+      "url": "https://shop.example/kettle"
+    },
+    {
+      "question": "What is the price of the white two-slice toaster?",
+      "url": "https://shop.example/toaster"
+    },
+    {
+      "question": "How many browning levels does the toaster have?",
+      "url": "https://shop.example/toaster"
+    },
+    {
+      "question": "When does the shop open on Saturday?",
+      "url": "https://shop.example/hours"
+    },
+    {
+      "question": "Is the shop open on Sunday?",
+      "url": "https://shop.example/hours"
+    },
+    {
+      "question": "How long do I have to return an item?",
+      "url": "https://shop.example/returns"
+    },
+    {
+      "question": "Where does the refund go after a return?",
+      "url": "https://shop.example/returns"
+    },
+    {
+      "question": "How long does standard delivery take?",
+      "url": "https://shop.example/shipping"
+    },
+    {
+      "question": "How much is next day delivery?",
+      "url": "https://shop.example/shipping"
+    },
+    {
+      "question": "How long is the appliance warranty?",
+      "url": "https://shop.example/warranty"
+    },
+    {
+      "question": "What is the phone number for support?",
+      "url": "https://shop.example/contact"
+    },
+    {
+      "question": "Which cities have a store?",
+      "url": "https://shop.example/store-locations"
+    },
+    {
+      "question": "Where is the Adelaide shop located?",
+      "url": "https://shop.example/store-locations"
+    },
+    {
+      "question": "Do gift cards expire?",
+      "url": "https://shop.example/gift-cards"
+    },
+    {
+      "question": "How many points do I get per dollar spent?",
+      "url": "https://shop.example/loyalty"
+    },
+    {
+      "question": "Will you sell my email address?",
+      "url": "https://shop.example/privacy"
+    },
+    {
+      "question": "What discount do I get when buying ten of the same item?",
+      "url": "https://shop.example/bulk"
+    },
+    {
+      "question": "Can I get a percentage off for buying in quantity?",
+      "url": "https://shop.example/bulk"
+    }
+  ]
+}
