@@ -334,6 +334,10 @@ def scrape_page(url, options=None, artifact_dir=None, *, _test_origin=None):
             "worker_crash",
         ):
             break
+        if index == options.attempts:
+            # No retry follows the last attempt: keep its own error code and
+            # return without spending the backoff.
+            break
         remaining = deadline - time.monotonic()
         if remaining <= options.retry_delay:
             last["error_code"] = "overall_timeout"
