@@ -54,6 +54,39 @@ def validate_response(response, chunk, fields):
     return validate_records(payload['records'], sources, fields)
 
 
+# A whole number as written: 1,299.50 or 1.299,50 or 19.99 or 12,50 or 42. Digits
+# joined by more separators than that (dates, versions, IP addresses, lists such as
+# 10,20,30) are not one number, so their parts may be cited separately.
+NUMBER = re.compile(r'[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]{1,3}(?:\.[0-9]{3})+(?:,[0-9]+)?|[0-9]+(?:[.,][0-9]+)?')
+DIGIT_RUN = re.compile(r'[0-9]+(?:[.,][0-9]+)*')
+
+
+def number_spans(text):
+    """Yield (start, end) of text that must be cited whole: numbers, else digit runs."""
+    for run in DIGIT_RUN.finditer(text):
+        if NUMBER.fullmatch(run.group()):
+            yield run.span()
+        else:
+            for digits in re.finditer('[0-9]+', run.group()):
+                yield run.start() + digits.start(), run.start() + digits.end()
+
+
+def contains_whole(text, part):
+    """True if part occurs in text without starting or ending inside a number.
+
+    A plain substring test accepted 19.99 as evidence from "$119.99".
+    """
+    inside = None
+    start = text.find(part)
+    while start >= 0:
+        if inside is None:
+            inside = {i for low, high in number_spans(text) for i in range(low + 1, high)}
+        if start not in inside and start + len(part) not in inside:
+            return True
+        start = text.find(part, start + 1)
+    return False
+
+
 def validate_records(records, sources, fields):
     """Check citations against an index of block IDs to source text windows."""
     accepted, rejected = [], []
@@ -74,8 +107,11 @@ def validate_records(records, sources, fields):
             nonempty = True
             record_blocks.add(citation['block_id'])
             quote = citation['quote']
-            if not quote or value not in quote or not any(quote in text for text in sources.get(citation['block_id'], [])):
+            texts = sources.get(citation['block_id'], [])
+            if not quote or value not in quote or not any(quote in text for text in texts):
                 reason = 'unsupported_value_or_quote'
+            elif not contains_whole(quote, value) or not any(contains_whole(text, quote) for text in texts):
+                reason = reason or 'partial_number'
         if reason is None and len(record_blocks) > 1:
             reason = 'cross_record_evidence'
         if not nonempty:

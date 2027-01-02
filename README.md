@@ -101,7 +101,9 @@ Screenshots are separate observations.
 Exit 0 means consistent evidence, including for partial extractions. Check
 `extraction_status` separately. Exit 1 indicates invalid JSON, an unsupported
 export or a mismatch. For example, `unsupported_value_or_quote:2:1` identifies
-the first evidence set of record two. Exit 2 indicates an input or processing
+the first evidence set of record two. `partial_number` means a value or quote was
+cut out of a longer number, such as `19.99` from `$119.99`; exports saved before
+this rule may now report it. Exit 2 indicates an input or processing
 error. The check covers text in whole blocks. It cannot authenticate a pair
 of jointly edited files, reconstruct model windows, detect omitted records,
 verify the reported status or establish semantic correctness.
