@@ -3,12 +3,55 @@ import json
 import unittest
 import urllib.error
 import config
+from pathlib import Path
 from unittest.mock import Mock, patch
 from structured_content import Block, extract_blocks, chunk_blocks
 from structured_parse import extract_structured, validate_response, validate_fields
 
 
 class StructuredTests(unittest.TestCase):
+    def check_citation(self, value, quote, text):
+        response = json.dumps({'records': [{'values': {'price': value},
+                                            'evidence': {'price': {'block_id': 'b0001', 'quote': quote}}}]})
+        accepted, rejected = validate_response(response, [Block('b0001', text)], ['price'])
+        return 'accepted' if accepted else rejected[0]['reason']
+
+    def test_value_cut_from_a_longer_number_is_rejected(self):
+        for value, text in [('19.99', 'Price: $119.99'), ('5', '15 reviews'), ('299', '$1,299'),
+                            ('19', '$19.99'), ('19.9', '$19.99'), ('299,50', '€1.299,50'),
+                            ('12', '€12,50'), ('$1', '$1,299'), ('2026', '20261008')]:
+            with self.subTest(value=value, text=text):
+                # Cut inside the quote, and cut by the quote itself.
+                self.assertEqual(self.check_citation(value, text, text), 'partial_number')
+                self.assertEqual(self.check_citation(value, value, text), 'partial_number')
+
+    def test_whole_numbers_and_parts_of_dates_or_codes_are_accepted(self):
+        for value, text in [('19.99', 'Was $119.99, now $19.99.'), ('5', '15 sold, 5 left'),
+                            ('2026', '2026-10-14'), ('2026', '14.10.2026'), ('20', '10,20,30'),
+                            ('4.5', 'v4.5.1'), ('12', 'AB-12'), ('3', '3kg'), ('B5', 'Hall B5'),
+                            ('5550 0101', '+61 8 5550 0101'), ('38', '青瓷杯¥38')]:
+            with self.subTest(value=value, text=text):
+                self.assertEqual(self.check_citation(value, text, text), 'accepted')
+                self.assertEqual(self.check_citation(value, value, text), 'accepted')
+
+    def test_recorded_model_responses_keep_every_accepted_record(self):
+        root = Path(__file__).resolve().parents[1] / 'evaluation'
+        accepted = 0
+        for line in (root / 'reports/raw_responses_20260930.jsonl').read_text(encoding='utf-8').splitlines():
+            run = json.loads(line)
+            if run['variant'] != 'structured':
+                continue
+            case = json.loads((root / 'fixtures' / f"{run['case']}.json").read_text(encoding='utf-8'))
+            chunks = chunk_blocks(extract_blocks(case['html']), 1400)
+            for trace, chunk in zip(run['traces'], chunks):
+                try:
+                    records, rejected = validate_response(trace['response'], chunk, case['fields'])
+                except ValueError:
+                    continue  # a recorded response that never matched the schema
+                accepted += len(records)
+                self.assertNotIn('partial_number', [item['reason'] for item in rejected])
+        self.assertEqual(accepted, 20)
+
     def test_deeply_nested_page_does_not_exhaust_python_stack(self):
         html = '<div>' * 1500 + '<article><p>Ada</p></article>' + '</div>' * 1500
         self.assertEqual([b.text for b in extract_blocks(html)], ['Ada'])
